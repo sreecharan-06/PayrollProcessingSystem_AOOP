@@ -1,0 +1,51 @@
+@startuml
+skinparam classAttributeIconSize 0
+package "com.payroll.entity" {
+ class Employee
+ class PayrollRun
+}
+package "com.payroll.value" {
+ class EmployeeId <<immutable>>
+ class PayrollId <<immutable>>
+ class Money <<immutable>>
+ class PayPeriod <<immutable>>
+ class PaySlip <<immutable>>
+}
+package "com.payroll.contract" {
+ interface PayrollEditor
+ interface PayrollProcessor
+ interface PayrollReader
+}
+package "com.payroll.policy" {
+ interface AllowancePolicy
+ class FixedAllowancePolicy
+ class PercentageAllowancePolicy
+}
+package "com.payroll.repository" {
+ interface PayrollRepository
+ class InMemoryPayrollRepository
+}
+package "com.payroll.service" { class PayrollService }
+package "com.payroll.ui" { class PayrollConsole }
+class Main
+
+Employee *-- EmployeeId
+Employee *-- Money
+PayrollRun *-- PayPeriod
+PayrollRun o-- "0..*" PaySlip
+PaySlip *-- EmployeeId
+PaySlip *-- Money
+PayrollRun ..|> PayrollEditor
+PayrollRun ..|> PayrollProcessor
+PayrollRun ..|> PayrollReader
+PayrollService ..|> PayrollEditor
+PayrollService ..|> PayrollProcessor
+PayrollService ..|> PayrollReader
+FixedAllowancePolicy ..|> AllowancePolicy
+PercentageAllowancePolicy ..|> AllowancePolicy
+InMemoryPayrollRepository ..|> PayrollRepository
+PayrollService --> PayrollRun
+PayrollService --> PayrollRepository : abstraction
+PayrollService --> AllowancePolicy : strategy
+Main --> PayrollConsole
+@enduml

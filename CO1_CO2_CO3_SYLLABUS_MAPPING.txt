@@ -1,0 +1,81 @@
+PAYROLL PROCESSING SYSTEM - AOOP CO1, CO2 AND CO3 COVERAGE
+==========================================================
+
+CO1 - OBJECT-ORIENTED DOMAIN MODELLING (BTL 3)
+------------------------------------------------
+Covered in the domain model:
+1. Domain modelling/entities: Employee, PayrollRun, PaySlip, Money, PayPeriod.
+2. Classes, objects, attributes and relationships: see UML_CLASS_DIAGRAM.puml.
+3. Object invariants: Employee constructor validates ID/name/email/department/type/salary;
+   Money rejects negative values and invalid currency; PayrollRun protects DRAFT/PROCESSED state.
+4. Immutable objects: Money, EmployeeId, PayrollId, PayPeriod and PaySlip use final state.
+5. Encapsulation/data integrity: private fields, validation and read-only payslip snapshots.
+6. Typed IDs: EmployeeId and PayrollId avoid mixing unrelated identifiers.
+7. Responsibilities: entity, value, repository, policy, service, contract and UI packages.
+8. Real-world application: employee payroll and monthly payslip processing.
+
+Lab mapping:
+P01 Classes, objects, constructors and domain entities: entity/Employee.java,
+    entity/PayrollRun.java, value/PaySlip.java.
+P02 Encapsulation, immutable Money and typed IDs: value/Money.java,
+    value/EmployeeId.java, value/PayrollId.java, value/PayPeriod.java.
+CO1 project: complete domain model + UML_CLASS_DIAGRAM.puml.
+
+CO2 - METHOD CONTRACTS AND SUBSTITUTABILITY (BTL 4)
+----------------------------------------------------
+1-5. Method contracts, preconditions, postconditions, class invariants and Design by Contract:
+   documented at PayrollRun.addEmployee/process and PayrollEditor/PayrollProcessor.
+   Runtime guards enforce invalid inputs, invalid state transitions and duplicate employees.
+6-9. LSP, inheritance/overriding, LSP violation analysis and suitable hierarchies:
+   role interfaces PayrollEditor, PayrollProcessor and PayrollReader are implemented by
+   PayrollRun and PayrollService. PayrollService is substitutable through each role interface.
+   AllowancePolicy has multiple interchangeable implementations (FixedAllowancePolicy and
+   PercentageAllowancePolicy), demonstrating polymorphism without type checks.
+10. Extensibility/maintainability: new AllowancePolicy implementations can be added without
+    changing PayrollService (Open/Closed Principle).
+
+Lab mapping:
+P03 Preconditions, postconditions and method contracts: contract/*.java and PayrollRun.java.
+P04 Interfaces, polymorphism and LSP: contract/*.java, policy/AllowancePolicy.java,
+    FixedAllowancePolicy.java, PercentageAllowancePolicy.java.
+CO2 project: tests/PayrollContractTests.java tests success and failure behaviour.
+
+CO3 - OBJECT-ORIENTED DESIGN EVALUATION
+---------------------------------------
+1. Coupling/cohesion: UI, service, domain, policy and repository responsibilities are separated.
+2. SOLID:
+   SRP - Main only launches PayrollConsole; PayrollService coordinates use cases;
+         repository persists; policies calculate allowances.
+   OCP - add new AllowancePolicy implementations without editing PayrollService.
+   DIP - PayrollService depends on PayrollRepository and AllowancePolicy abstractions.
+3. Role interfaces: PayrollEditor, PayrollProcessor, PayrollReader expose focused client roles.
+4. Abstraction/interface-based programming: repository and policy are interfaces.
+5. Change impact/blast radius: replacing in-memory persistence or allowance calculation affects
+   the adapter/policy implementation, not the domain model or console entry point.
+6. Design problems/anti-patterns: a single class handling UI, calculations, persistence and
+   domain rules becomes a God Class. The project separates these responsibilities.
+7. Design evaluation/improvements: see DESIGN_EVALUATION.txt.
+
+Lab mapping:
+P05 Coupling, cohesion and dependency inversion: service/PayrollService.java and repository/*.
+P06 God Class refactoring and design patterns: Main.java delegates to ui/PayrollConsole.java;
+    Strategy (AllowancePolicy), Repository (PayrollRepository), and role-interface patterns.
+CO3 project: architecture and design evidence documented in this file and DESIGN_EVALUATION.txt.
+
+HOW TO COMPILE AND RUN (JDK 8+)
+-------------------------------
+From the project root, compile all source files:
+  javac -d bin src/com/payroll/**/*.java src/com/payroll/*.java
+
+For Windows Command Prompt, a reliable alternative is:
+  dir /s /b src\*.java > sources.txt
+  javac -d bin @sources.txt
+
+Run the console application:
+  java -cp bin com.payroll.Main
+
+Run behavioural-contract tests:
+  java -cp bin com.payroll.tests.PayrollContractTests
+
+Expected test result: all listed checks print PASS and the final line reports 9 tests passed.
+No third-party libraries are required.

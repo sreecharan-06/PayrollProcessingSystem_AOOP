@@ -1,0 +1,34 @@
+DESIGN EVALUATION AND IMPROVEMENT NOTES
+======================================
+
+Current design strengths
+- High cohesion: each class/package has a focused responsibility.
+- Lower coupling: PayrollService depends on PayrollRepository and AllowancePolicy interfaces.
+- SRP: application entry point, console UI, domain rules, persistence and allowance strategies
+  are separate.
+- OCP: another allowance strategy can be introduced by implementing AllowancePolicy.
+- DIP: high-level PayrollService does not depend on a database implementation.
+- LSP: implementations are used through small role interfaces; policy implementations follow
+  the same calculate(Employee) contract and return a valid Money value.
+
+Patterns demonstrated
+1. Strategy: AllowancePolicy with fixed and percentage strategies.
+2. Repository: PayrollRepository with an in-memory adapter.
+3. Role interfaces: PayrollEditor, PayrollProcessor and PayrollReader avoid forcing clients
+   to depend on methods they do not use.
+
+God Class refactoring
+The application entry point was reduced to launching the console UI. Business state and rules
+remain in PayrollRun; use-case coordination is in PayrollService; storage is in repository;
+allowance calculation is in policy. This prevents one class from owning every responsibility.
+
+Change impact examples
+- To add database persistence: implement PayrollRepository; PayrollService need not know SQL.
+- To change allowance rules: implement AllowancePolicy and inject it; PayrollService stays same.
+- To add a read-only reporting client: depend on PayrollReader rather than PayrollRun internals.
+
+Known scope limitations (not hidden)
+- The console menu now routes use cases through PayrollService. PayrollService coordinates the
+  PayrollRun domain object, persists through PayrollRepository, and receives an AllowancePolicy.
+- InMemoryPayrollRepository is not permanent storage; data is lost when the program exits.
+- This is an academic model, not a legally complete payroll/tax engine.
